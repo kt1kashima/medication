@@ -1,225 +1,461 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>服薬管理アプリ（朝・昼・夕・晩）</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    @keyframes gradientShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    .gradient-bg {
-      background: linear-gradient(270deg, #a0e7e5, #b4f8c8, #fbe7c6, #ff9cee);
-      background-size: 800% 800%;
-      animation: gradientShift 6s ease infinite;
-    }
-  </style>
-</head>
-<body class="bg-gray-50 min-h-screen py-6 px-3">
-  <div class="max-w-3xl mx-auto">
-    <header class="mb-4 flex items-center justify-between">
-      <h1 class="text-2xl font-bold text-gray-800">服薬管理アプリ</h1>
-      <div class="flex gap-2">
-        <button id="prevBtn" class="px-3 py-2 rounded-md bg-white border text-gray-700 hover:bg-gray-100">前月</button>
-        <button id="todayBtn" class="px-3 py-2 rounded-md bg-white border text-gray-700 hover:bg-gray-100">今日</button>
-        <button id="nextBtn" class="px-3 py-2 rounded-md bg-white border text-gray-700 hover:bg-gray-100">次月</button>
-      </div>
-    </header>
-
-    <!-- カレンダー -->
-    <section class="bg-white shadow rounded-2xl p-4 mb-5">
-      <div class="flex items-center justify-center mb-3">
-        <div id="monthTitle" class="text-lg font-semibold text-gray-800"></div>
-      </div>
-
-      <div class="grid grid-cols-7 gap-2 text-center text-sm text-gray-600 mb-2">
-        <div class="font-medium">月</div>
-        <div class="font-medium">火</div>
-        <div class="font-medium">水</div>
-        <div class="font-medium">木</div>
-        <div class="font-medium">金</div>
-        <div class="font-medium text-blue-600">土</div>
-        <div class="font-medium text-red-500">日</div>
-      </div>
-
-      <div id="calendarGrid" class="grid grid-cols-7 gap-2"></div>
-    </section>
-
-    <!-- 選択日の服薬スケジュール -->
-    <section class="bg-white shadow rounded-2xl p-4 mb-5">
-      <h2 class="text-lg font-semibold mb-3 text-gray-800" id="scheduleTitle">選択日の服薬スケジュール</h2>
-      <table class="w-full text-sm text-left border-collapse">
-        <thead>
-          <tr class="border-b bg-gray-100">
-            <th class="p-2">薬の種類</th>
-            <th class="p-2">服薬日</th>
-            <th class="p-2">対象時間</th>
-          </tr>
-        </thead>
-        <tbody id="todaySchedule" class="divide-y"></tbody>
-      </table>
-    </section>
-
-    <!-- 詳細 -->
-    <section class="bg-white shadow rounded-2xl p-4 mb-5">
-      <div id="detailHeader" class="text-center mb-4 text-lg font-semibold text-gray-800"></div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="bg-gray-50 rounded-lg p-3 flex justify-between items-center">
-          <label for="chk_morning" class="text-sm font-medium flex items-center gap-2 whitespace-nowrap">朝 <span id="time_morning" class="text-xs text-blue-600"></span></label>
-          <input id="chk_morning" type="checkbox" class="w-5 h-5">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>服薬管理アプリ（朝・昼・夕・晩）</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @keyframes gradientShift {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+      .gradient-bg {
+        background: linear-gradient(270deg, #a0e7e5, #b4f8c8, #fbe7c6, #ff9cee);
+        background-size: 800% 800%;
+        animation: gradientShift 6s ease infinite;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50 min-h-screen py-6 px-3">
+    <div class="max-w-3xl mx-auto">
+      <header class="mb-4 flex items-center justify-between">
+        <h1 class="text-2xl font-bold text-gray-800">服薬管理アプリ</h1>
+        <div class="flex gap-2">
+          <button
+            id="prevBtn"
+            class="px-3 py-2 rounded-md bg-white border text-gray-700 hover:bg-gray-100"
+          >
+            前月
+          </button>
+          <button
+            id="todayBtn"
+            class="px-3 py-2 rounded-md bg-white border text-gray-700 hover:bg-gray-100"
+          >
+            今日
+          </button>
+          <button
+            id="nextBtn"
+            class="px-3 py-2 rounded-md bg-white border text-gray-700 hover:bg-gray-100"
+          >
+            次月
+          </button>
         </div>
-        <div class="bg-gray-50 rounded-lg p-3 flex justify-between items-center">
-          <label for="chk_noon" class="text-sm font-medium flex items-center gap-2 whitespace-nowrap">昼 <span id="time_noon" class="text-xs text-blue-600"></span></label>
-          <input id="chk_noon" type="checkbox" class="w-5 h-5">
-        </div>
-        <div class="bg-gray-50 rounded-lg p-3 flex justify-between items-center">
-          <label for="chk_evening" class="text-sm font-medium flex items-center gap-2 whitespace-nowrap">夕 <span id="time_evening" class="text-xs text-blue-600"></span></label>
-          <input id="chk_evening" type="checkbox" class="w-5 h-5">
-        </div>
-        <div class="bg-gray-50 rounded-lg p-3 flex justify-between items-center">
-          <label for="chk_night" class="text-sm font-medium flex items-center gap-2 whitespace-nowrap">晩 <span id="time_night" class="text-xs text-blue-600"></span></label>
-          <input id="chk_night" type="checkbox" class="w-5 h-5">
-        </div>
-      </div>
-      <div id="messageArea" class="mt-5 text-center hidden py-3 px-4 rounded-lg text-gray-800 font-extrabold text-xl gradient-bg shadow-lg border border-white"></div>
-    </section>
+      </header>
 
-    <div class="flex justify-center mt-6">
-      <button id="clearDataBtn" class="px-4 py-2 bg-red-500 text-white rounded-lg shadow hover:bg-red-600">全データ消去</button>
+      <!-- カレンダー -->
+      <section class="bg-white shadow rounded-2xl p-4 mb-5">
+        <div class="flex items-center justify-center mb-3">
+          <div
+            id="monthTitle"
+            class="text-lg font-semibold text-gray-800"
+          ></div>
+        </div>
+
+        <div
+          class="grid grid-cols-7 gap-2 text-center text-sm text-gray-600 mb-2"
+        >
+          <div class="font-medium">月</div>
+          <div class="font-medium">火</div>
+          <div class="font-medium">水</div>
+          <div class="font-medium">木</div>
+          <div class="font-medium">金</div>
+          <div class="font-medium text-blue-600">土</div>
+          <div class="font-medium text-red-500">日</div>
+        </div>
+
+        <div id="calendarGrid" class="grid grid-cols-7 gap-2"></div>
+      </section>
+
+      <!-- 選択日の服薬スケジュール -->
+      <section class="bg-white shadow rounded-2xl p-4 mb-5">
+        <h2 class="text-lg font-semibold mb-3 text-gray-800" id="scheduleTitle">
+          選択日の服薬スケジュール
+        </h2>
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="border-b bg-gray-100">
+              <th class="p-2">薬の種類</th>
+              <th class="p-2">服薬日</th>
+              <th class="p-2">対象時間</th>
+            </tr>
+          </thead>
+          <tbody id="todaySchedule" class="divide-y"></tbody>
+        </table>
+      </section>
+
+      <!-- 詳細 -->
+      <section class="bg-white shadow rounded-2xl p-4 mb-5">
+        <div
+          id="detailHeader"
+          class="text-center mb-4 text-lg font-semibold text-gray-800"
+        ></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div
+            class="bg-gray-50 rounded-lg p-3 flex justify-between items-center"
+          >
+            <label
+              for="chk_morning"
+              class="text-sm font-medium flex items-center gap-2 whitespace-nowrap"
+              >朝 <span id="time_morning" class="text-xs text-blue-600"></span
+            ></label>
+            <input id="chk_morning" type="checkbox" class="w-5 h-5" />
+          </div>
+          <div
+            class="bg-gray-50 rounded-lg p-3 flex justify-between items-center"
+          >
+            <label
+              for="chk_noon"
+              class="text-sm font-medium flex items-center gap-2 whitespace-nowrap"
+              >昼 <span id="time_noon" class="text-xs text-blue-600"></span
+            ></label>
+            <input id="chk_noon" type="checkbox" class="w-5 h-5" />
+          </div>
+          <div
+            class="bg-gray-50 rounded-lg p-3 flex justify-between items-center"
+          >
+            <label
+              for="chk_evening"
+              class="text-sm font-medium flex items-center gap-2 whitespace-nowrap"
+              >夕 <span id="time_evening" class="text-xs text-blue-600"></span
+            ></label>
+            <input id="chk_evening" type="checkbox" class="w-5 h-5" />
+          </div>
+          <div
+            class="bg-gray-50 rounded-lg p-3 flex justify-between items-center"
+          >
+            <label
+              for="chk_night"
+              class="text-sm font-medium flex items-center gap-2 whitespace-nowrap"
+              >晩 <span id="time_night" class="text-xs text-blue-600"></span
+            ></label>
+            <input id="chk_night" type="checkbox" class="w-5 h-5" />
+          </div>
+        </div>
+        <div
+          id="messageArea"
+          class="mt-5 text-center hidden py-3 px-4 rounded-lg text-gray-800 font-extrabold text-xl gradient-bg shadow-lg border border-white whitespace-pre-line"
+        ></div>
+      </section>
+
+      <div class="flex justify-center mt-6">
+        <button
+          id="clearDataBtn"
+          class="px-4 py-2 bg-red-500 text-white rounded-lg shadow hover:bg-red-600"
+        >
+          全データ消去
+        </button>
+      </div>
+
+      <footer class="mt-6 text-center text-xs text-gray-400">
+        データはこのブラウザのローカルストレージに保存されます。
+      </footer>
     </div>
 
-    <footer class="mt-6 text-center text-xs text-gray-400">
-      データはこのブラウザのローカルストレージに保存されます。
-    </footer>
-  </div>
+    <script>
+      const STORAGE_KEY = "med_records_v19";
+      const WEEK_JP = ["日", "月", "火", "水", "木", "金", "土"];
 
-<script>
-const STORAGE_KEY = 'med_records_v17';
-const WEEK_JP = ['日','月','火','水','木','金','土'];
-const MEDS = [
-  { name: '注射', times: ['朝','昼','夕','晩'], rule: (d)=>true, dayText:'毎日' },
-  { name: 'メトトレキサート', times: ['朝','夕'], rule: (d)=> d.getDay()===5, dayText:'金曜のみ' },
-  { name: 'フォリアミン', times: ['朝','夕'], rule: (d)=> d.getDay()===0, dayText:'日曜のみ' },
-  { name: 'プレドニゾロン', times: ['朝','夕'], rule: (d)=> true, dayText:'毎日' },
-  { name: 'ランソプラゾール', times: ['朝'], rule: (d)=> true, dayText:'毎日' },
-  { name: 'リセドロン酸', times: ['朝'], rule: (d)=> d.getDate()===1, dayText:'毎月1日' }
-];
+      // 季節別・誕生日特別メッセージ
+      const PRAISE_BY_SEASON = {
+        spring: [
+          "🌸 春の風のように爽やか！\n恵ちゃん凄い！ 💐",
+          "🌼 桜の季節に完璧な習慣！\n素晴らしいね！ ✨",
+          "🌈 今日も健康的！\n春の陽気と一緒に元気満点！ ☀️",
+          "💖 一歩ずつ前進中！\n恵ちゃん偉い！ 🌸",
+          "🌷 健康の花が咲いてるよ！\n凄い集中力！ 💊",
+          "🌸 春爛漫！\n今日も完璧な服薬記録！ 💐",
+          "🌼 穏やかな春の日にぴったり！\n素敵な健康管理！ 🌞",
+          "🌈 続ける力が素晴らしい！\n恵ちゃん最高！ 💪",
+          "🌷 小さな努力が大きな成果に！\n素敵！ ✨",
+          "💖 今日も健康第一！\nさすが恵ちゃん！ 🌸",
+        ],
+        summer: [
+          "☀️ 太陽に負けない元気！\n恵ちゃん凄い！ 🌻",
+          "🌈 暑さに負けずに継続中！\n最高！ 💪",
+          "💦 夏の努力が輝いてる！\n恵ちゃん偉い！ 🌞",
+          "🌻 今日も爽やか！\n完璧な健康管理！ 🌈",
+          "💖 元気いっぱいの恵ちゃん！\n素敵です！ ✨",
+          "🔥 夏バテ知らず！\n継続力すごい！ 💪",
+          "🌞 体も心も健康的！\n完璧です！ 🌈",
+          "🌻 今日も達成！\nやる気満点！ 🎉",
+          "💎 キラキラの汗が輝いてる！\n恵ちゃん最高！ 💖",
+          "🌈 この努力、まぶしいくらい！\n素晴らしい！ ☀️",
+        ],
+        autumn: [
+          "🍁 実りの秋にぴったり！\n恵ちゃん凄い！ 🌾",
+          "🌰 穏やかに継続する姿が素敵！\n今日も完璧！ ✨",
+          "🍂 秋風のように心地よい努力！\n素晴らしい！ 💖",
+          "🌈 恵ちゃんの健康習慣、\n実りの季節だね！ 🌟",
+          "🍁 穏やかで確実な達成！\nすごい集中力！ 💊",
+          "🌼 今日も丁寧に頑張ったね！\nえらい！ 💖",
+          "🌾 心がほっとする努力！\n継続の力すごい！ 🍂",
+          "🌻 秋の空のように澄んだ健康管理！\n完璧！ ✨",
+          "🍁 変化の季節にもブレない！\n恵ちゃん最高！ 💪",
+          "🌈 穏やかな日々に努力が光る！\n素晴らしいね！ 🌟",
+        ],
+        winter: [
+          "❄️ 寒さに負けず！\n今日も完璧！ ☃️",
+          "🌈 心が温まる努力！\n恵ちゃん凄い！ 💖",
+          "🎄 冬の日に輝く継続力！\n素晴らしい！ 💎",
+          "☃️ 雪のように美しい習慣！\n最高！ ✨",
+          "🔥 体も心もポカポカ健康！\nすごいね！ 🌞",
+          "💖 今日も忘れずえらい！\n暖かい気持ちになるね！ ❄️",
+          "🌟 コツコツ続けて素敵！\n完璧な管理！ 💊",
+          "🎁 健康が一番の贈り物！\nよくできました！ 💖",
+          "⛄ 寒い日も頑張る姿、尊敬！\n恵ちゃん最高！ 🌈",
+          "💪 冬の空気のように澄んだ努力！\n素晴らしい！ ✨",
+        ],
+        birthday: [
+          "🎂 恵ちゃん、お誕生日おめでとう！\n健康と笑顔が続きますように 💖",
+          "🎉 特別な日だね！\n恵ちゃん、素敵な一年を！ 🌈",
+          "🎂 Happy Birthday!\n恵ちゃん、今日も健康第一！ 💊",
+          "🌸 お誕生日おめでとう！\nこれからも元気に過ごそうね！ 💖",
+          "🎂 恵ちゃん、今日が最高の一日になりますように！ 🎀",
+        ],
+      };
 
-const PRAISE_MESSAGES = [
-  "🌈 今日の服薬がすべて完了しました。恵ちゃん凄い！ 💊✨",
-  "💖 今日も完璧！恵ちゃん偉い！ 🌟",
-  "🌸 全部できたね！恵ちゃん最高！ ✨",
-  "💪 今日も頑張ったね、恵ちゃん！すばらしい！ 🎉",
-  "🌞 恵ちゃん、今日も健康管理バッチリ！ 🌼"
-];
+      let viewDate = new Date();
+      let selectedDate = new Date();
+      let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
 
-let viewDate = new Date();
-let selectedDate = new Date();
-let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-
-function ymdKey(d){return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;}
-function fmtTime(iso){
-  if(!iso) return '';
-  const d = new Date(iso);
-  return `${d.getHours().toString().padStart(2,'0')}時${d.getMinutes().toString().padStart(2,'0')}分`;
-}
-function saveRecords(){localStorage.setItem(STORAGE_KEY, JSON.stringify(records));}
-
-function renderTodaySchedule(date=selectedDate){
-  const tbody=document.getElementById('todaySchedule');
-  const title=document.getElementById('scheduleTitle');
-  title.textContent=`${date.getFullYear()}年${date.getMonth()+1}月${date.getDate()}日の服薬スケジュール`;
-  tbody.innerHTML='';
-  MEDS.forEach(m=>{
-    if(m.rule(date)){
-      const tr=document.createElement('tr');
-      tr.innerHTML=`<td class='p-2 border-b'>${m.name}</td><td class='p-2 border-b'>${m.dayText}</td><td class='p-2 border-b'>${m.times.join('・')}</td>`;
-      tbody.appendChild(tr);
-    }
-  });
-}
-
-function renderCalendar(){
-  const y=viewDate.getFullYear(), m=viewDate.getMonth();
-  const first=new Date(y,m,1), lastDate=new Date(y,m+1,0).getDate();
-  const startIndex=(first.getDay()+6)%7;
-  const grid=document.getElementById('calendarGrid');
-  grid.innerHTML='';
-  document.getElementById('monthTitle').textContent=`${y}年 ${m+1}月`;
-  for(let i=0;i<startIndex;i++)grid.appendChild(document.createElement('div'));
-  for(let d=1;d<=lastDate;d++){
-    const dateObj=new Date(y,m,d);
-    const key=ymdKey(dateObj);
-    const rec=records[key]||{};
-    const allTaken=['morning','noon','evening','night'].every(k=>rec[k]);
-    const cell=document.createElement('div');
-    cell.className='rounded-lg border p-2 min-h-[90px] flex flex-col cursor-pointer bg-white hover:bg-blue-50';
-    if(allTaken)cell.classList.add('bg-green-100','border-green-200');
-    const dayLine=document.createElement('div');
-    dayLine.textContent=d;
-    dayLine.className='text-sm font-semibold';
-    if(dateObj.getDay()===0)dayLine.classList.add('text-red-500');
-    if(dateObj.getDay()===6)dayLine.classList.add('text-blue-600');
-    cell.appendChild(dayLine);
-    ['朝','昼','夕','晩'].forEach((label,i)=>{
-      const keyMap=['morning','noon','evening','night'];
-      const span=document.createElement('div');
-      span.textContent=label;
-      span.className=rec[keyMap[i]]?'text-xs font-bold text-blue-600':'text-xs text-gray-300';
-      cell.appendChild(span);
-    });
-    if(ymdKey(selectedDate)===key)cell.classList.add('ring-2','ring-blue-200');
-    cell.onclick=()=>{selectedDate=dateObj;renderDetail();renderCalendar();renderTodaySchedule(selectedDate);};
-    grid.appendChild(cell);
-  }
-}
-
-function renderDetail(){
-  const key=ymdKey(selectedDate);
-  if(!records[key])records[key]={};
-  document.getElementById('detailHeader').textContent=`${selectedDate.getFullYear()}年${selectedDate.getMonth()+1}月${selectedDate.getDate()}日（${WEEK_JP[selectedDate.getDay()]}）`;
-  const map=[['morning','chk_morning','time_morning'],['noon','chk_noon','time_noon'],['evening','chk_evening','time_evening'],['night','chk_night','time_night']];
-  map.forEach(([keyId,chkId,timeId])=>{
-    const chk=document.getElementById(chkId);
-    const timeEl=document.getElementById(timeId);
-    chk.checked=!!records[key][keyId];
-    timeEl.textContent=records[key][keyId]?fmtTime(records[key][keyId]):'';
-    chk.onchange=()=>{
-      if(chk.checked)records[key][keyId]=new Date().toISOString();else delete records[key][keyId];
-      saveRecords();renderCalendar();renderDetail();renderTodaySchedule(selectedDate);
-      const allChecked=['morning','noon','evening','night'].every(k=>records[key][k]);
-      const msgArea=document.getElementById('messageArea');
-      if(allChecked){
-        const randomMsg = PRAISE_MESSAGES[Math.floor(Math.random() * PRAISE_MESSAGES.length)];
-        msgArea.textContent = randomMsg;
-        msgArea.classList.remove('hidden');
-        msgArea.classList.add('gradient-bg');
-      } else {
-        msgArea.textContent='';
-        msgArea.classList.add('hidden');
-        msgArea.classList.remove('gradient-bg');
+      function ymdKey(d) {
+        return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
       }
-    };
-  });
-}
+      function fmtTime(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        return `${d.getHours().toString().padStart(2, "0")}時${d
+          .getMinutes()
+          .toString()
+          .padStart(2, "0")}分`;
+      }
+      function saveRecords() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      }
 
-document.getElementById('prevBtn').onclick=()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()-1,1);renderCalendar();};
-document.getElementById('nextBtn').onclick=()=>{viewDate=new Date(viewDate.getFullYear(),viewDate.getMonth()+1,1);renderCalendar();};
-document.getElementById('todayBtn').onclick=()=>{const t=new Date();viewDate=new Date(t.getFullYear(),t.getMonth(),1);selectedDate=t;renderCalendar();renderDetail();renderTodaySchedule(selectedDate);};
+      function getSeason(date) {
+        const m = date.getMonth() + 1;
+        if (m >= 3 && m <= 5) return "spring";
+        if (m >= 6 && m <= 8) return "summer";
+        if (m >= 9 && m <= 11) return "autumn";
+        return "winter";
+      }
+      function getPraiseMessage(date) {
+        if (date.getMonth() === 10 && date.getDate() === 16) {
+          const msgs = PRAISE_BY_SEASON.birthday;
+          return msgs[Math.floor(Math.random() * msgs.length)];
+        }
+        const season = getSeason(date);
+        const msgs = PRAISE_BY_SEASON[season];
+        return msgs[Math.floor(Math.random() * msgs.length)];
+      }
 
-document.getElementById('clearDataBtn').onclick=()=>{
-  if(confirm('全ての服薬データを削除します。よろしいですか？')){
-    localStorage.removeItem(STORAGE_KEY);
-    records={};
-    alert('データを削除しました');
-    renderCalendar();renderDetail();renderTodaySchedule(selectedDate);
-  }
-};
+      function renderTodaySchedule(date = selectedDate) {
+        const tbody = document.getElementById("todaySchedule");
+        const title = document.getElementById("scheduleTitle");
+        title.textContent = `${date.getFullYear()}年${
+          date.getMonth() + 1
+        }月${date.getDate()}日の服薬スケジュール`;
+        tbody.innerHTML = "";
+        const MEDS = [
+          {
+            name: "注射",
+            times: ["朝", "昼", "夕", "晩"],
+            rule: (d) => true,
+            dayText: "毎日",
+          },
+          {
+            name: "メトトレキサート",
+            times: ["朝", "夕"],
+            rule: (d) => d.getDay() === 5,
+            dayText: "金曜のみ",
+          },
+          {
+            name: "フォリアミン",
+            times: ["朝", "夕"],
+            rule: (d) => d.getDay() === 0,
+            dayText: "日曜のみ",
+          },
+          {
+            name: "プレドニゾロン",
+            times: ["朝", "夕"],
+            rule: (d) => true,
+            dayText: "毎日",
+          },
+          {
+            name: "ランソプラゾール",
+            times: ["朝"],
+            rule: (d) => true,
+            dayText: "毎日",
+          },
+          {
+            name: "リセドロン酸",
+            times: ["朝"],
+            rule: (d) => d.getDate() === 1,
+            dayText: "毎月1日",
+          },
+        ];
+        MEDS.forEach((m) => {
+          if (m.rule(date)) {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `<td class='p-2 border-b'>${
+              m.name
+            }</td><td class='p-2 border-b'>${
+              m.dayText
+            }</td><td class='p-2 border-b'>${m.times.join("・")}</td>`;
+            tbody.appendChild(tr);
+          }
+        });
+      }
 
-(function init(){renderCalendar();renderDetail();renderTodaySchedule(selectedDate);})();
-</script>
-</body>
+      function renderCalendar() {
+        const y = viewDate.getFullYear(),
+          m = viewDate.getMonth();
+        const first = new Date(y, m, 1),
+          lastDate = new Date(y, m + 1, 0).getDate();
+        const startIndex = (first.getDay() + 6) % 7;
+        const grid = document.getElementById("calendarGrid");
+        grid.innerHTML = "";
+        document.getElementById("monthTitle").textContent = `${y}年 ${m + 1}月`;
+        for (let i = 0; i < startIndex; i++)
+          grid.appendChild(document.createElement("div"));
+        for (let d = 1; d <= lastDate; d++) {
+          const dateObj = new Date(y, m, d);
+          const key = ymdKey(dateObj);
+          const rec = records[key] || {};
+          const allTaken = ["morning", "noon", "evening", "night"].every(
+            (k) => rec[k]
+          );
+          const cell = document.createElement("div");
+          cell.className =
+            "rounded-lg border p-2 min-h-[90px] flex flex-col cursor-pointer bg-white hover:bg-blue-50";
+          if (allTaken) cell.classList.add("bg-green-100", "border-green-200");
+          const dayLine = document.createElement("div");
+          dayLine.textContent = d;
+          dayLine.className = "text-sm font-semibold";
+          if (dateObj.getDay() === 0) dayLine.classList.add("text-red-500");
+          if (dateObj.getDay() === 6) dayLine.classList.add("text-blue-600");
+          cell.appendChild(dayLine);
+          ["朝", "昼", "夕", "晩"].forEach((label, i) => {
+            const keyMap = ["morning", "noon", "evening", "night"];
+            const span = document.createElement("div");
+            span.textContent = label;
+            span.className = rec[keyMap[i]]
+              ? "text-xs font-bold text-blue-600"
+              : "text-xs text-gray-300";
+            cell.appendChild(span);
+          });
+          if (ymdKey(selectedDate) === key)
+            cell.classList.add("ring-2", "ring-blue-200");
+          cell.onclick = () => {
+            selectedDate = dateObj;
+            renderDetail();
+            renderCalendar();
+            renderTodaySchedule(selectedDate);
+          };
+          grid.appendChild(cell);
+        }
+      }
+
+      function renderDetail() {
+        const key = ymdKey(selectedDate);
+        if (!records[key]) records[key] = {};
+        document.getElementById(
+          "detailHeader"
+        ).textContent = `${selectedDate.getFullYear()}年${
+          selectedDate.getMonth() + 1
+        }月${selectedDate.getDate()}日（${WEEK_JP[selectedDate.getDay()]}）`;
+
+        const map = [
+          ["morning", "chk_morning", "time_morning"],
+          ["noon", "chk_noon", "time_noon"],
+          ["evening", "chk_evening", "time_evening"],
+          ["night", "chk_night", "time_night"],
+        ];
+
+        map.forEach(([keyId, chkId, timeId]) => {
+          const chk = document.getElementById(chkId);
+          const timeEl = document.getElementById(timeId);
+          chk.checked = !!records[key][keyId];
+          timeEl.textContent = records[key][keyId]
+            ? fmtTime(records[key][keyId])
+            : "";
+
+          chk.onchange = () => {
+            if (chk.checked) {
+              records[key][keyId] = new Date().toISOString();
+            } else {
+              delete records[key][keyId];
+            }
+            saveRecords();
+            renderCalendar();
+            renderDetail();
+            renderTodaySchedule(selectedDate);
+
+            // ✅ 全チェック完了で季節・誕生日メッセージ表示
+            const allChecked = ["morning", "noon", "evening", "night"].every(
+              (k) => records[key][k]
+            );
+            const msgArea = document.getElementById("messageArea");
+            if (allChecked) {
+              const randomMsg = getPraiseMessage(selectedDate);
+              msgArea.textContent = randomMsg;
+              msgArea.classList.remove("hidden");
+              msgArea.classList.add("gradient-bg");
+            } else {
+              msgArea.textContent = "";
+              msgArea.classList.add("hidden");
+              msgArea.classList.remove("gradient-bg");
+            }
+          };
+        });
+      }
+
+      // ====== イベント設定 ======
+      document.getElementById("prevBtn").onclick = () => {
+        viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
+        renderCalendar();
+      };
+
+      document.getElementById("nextBtn").onclick = () => {
+        viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
+        renderCalendar();
+      };
+
+      document.getElementById("todayBtn").onclick = () => {
+        const t = new Date();
+        viewDate = new Date(t.getFullYear(), t.getMonth(), 1);
+        selectedDate = t;
+        renderCalendar();
+        renderDetail();
+        renderTodaySchedule(selectedDate);
+      };
+
+      document.getElementById("clearDataBtn").onclick = () => {
+        if (confirm("全ての服薬データを削除します。よろしいですか？")) {
+          localStorage.removeItem(STORAGE_KEY);
+          records = {};
+          alert("データを削除しました");
+          renderCalendar();
+          renderDetail();
+          renderTodaySchedule(selectedDate);
+        }
+      };
+
+      // ====== 初期化 ======
+      (function init() {
+        renderCalendar();
+        renderDetail();
+        renderTodaySchedule(selectedDate);
+      })();
+    </script>
+  </body>
 </html>
