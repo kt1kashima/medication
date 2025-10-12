@@ -56,33 +56,21 @@
       <div id="detailHeader" class="text-center mb-4 text-lg font-semibold text-gray-800"></div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div class="bg-gray-50 rounded-lg p-3">
-          <div class="flex items-center justify-between">
-            <label for="chk_morning" class="text-sm font-medium">朝</label>
-            <input id="chk_morning" type="checkbox" class="w-5 h-5">
-          </div>
-          <div id="time_morning" class="mt-1 text-xs text-gray-500"></div>
+        <div class="bg-gray-50 rounded-lg p-3 flex justify-between items-center">
+          <label for="chk_morning" class="text-sm font-medium flex items-center gap-2 whitespace-nowrap">朝 <span id="time_morning" class="text-xs text-blue-600"></span></label>
+          <input id="chk_morning" type="checkbox" class="w-5 h-5">
         </div>
-        <div class="bg-gray-50 rounded-lg p-3">
-          <div class="flex items-center justify-between">
-            <label for="chk_noon" class="text-sm font-medium">昼</label>
-            <input id="chk_noon" type="checkbox" class="w-5 h-5">
-          </div>
-          <div id="time_noon" class="mt-1 text-xs text-gray-500"></div>
+        <div class="bg-gray-50 rounded-lg p-3 flex justify-between items-center">
+          <label for="chk_noon" class="text-sm font-medium flex items-center gap-2 whitespace-nowrap">昼 <span id="time_noon" class="text-xs text-blue-600"></span></label>
+          <input id="chk_noon" type="checkbox" class="w-5 h-5">
         </div>
-        <div class="bg-gray-50 rounded-lg p-3">
-          <div class="flex items-center justify-between">
-            <label for="chk_evening" class="text-sm font-medium">夕</label>
-            <input id="chk_evening" type="checkbox" class="w-5 h-5">
-          </div>
-          <div id="time_evening" class="mt-1 text-xs text-gray-500"></div>
+        <div class="bg-gray-50 rounded-lg p-3 flex justify-between items-center">
+          <label for="chk_evening" class="text-sm font-medium flex items-center gap-2 whitespace-nowrap">夕 <span id="time_evening" class="text-xs text-blue-600"></span></label>
+          <input id="chk_evening" type="checkbox" class="w-5 h-5">
         </div>
-        <div class="bg-gray-50 rounded-lg p-3">
-          <div class="flex items-center justify-between">
-            <label for="chk_night" class="text-sm font-medium">晩</label>
-            <input id="chk_night" type="checkbox" class="w-5 h-5">
-          </div>
-          <div id="time_night" class="mt-1 text-xs text-gray-500"></div>
+        <div class="bg-gray-50 rounded-lg p-3 flex justify-between items-center">
+          <label for="chk_night" class="text-sm font-medium flex items-center gap-2 whitespace-nowrap">晩 <span id="time_night" class="text-xs text-blue-600"></span></label>
+          <input id="chk_night" type="checkbox" class="w-5 h-5">
         </div>
       </div>
       <p class="mt-3 text-xs text-gray-400 text-center">※ チェック時刻は現在時刻で記録され、チェックを外すと削除されます。</p>
@@ -97,7 +85,7 @@
   </div>
 
 <script>
-const STORAGE_KEY = 'med_records_v7';
+const STORAGE_KEY = 'med_records_v9';
 const WEEK_JP = ['日','月','火','水','木','金','土'];
 const MEDS = [
   { name: '注射', times: ['朝','昼','夕','晩'], rule: (d)=>true, dayText:'毎日' },
@@ -113,7 +101,13 @@ let selectedDate = new Date();
 let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
 
 function ymdKey(d){return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;}
-function fmtTime(iso){return iso ? new Date(iso).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}) : '';}
+function fmtTime(iso){
+  if(!iso) return '';
+  const d = new Date(iso);
+  const h = d.getHours().toString().padStart(2,'0');
+  const m = d.getMinutes().toString().padStart(2,'0');
+  return `${h}時${m}分`;
+}
 function saveRecords(){localStorage.setItem(STORAGE_KEY, JSON.stringify(records));}
 
 function renderTodaySchedule(date = selectedDate){
@@ -179,7 +173,7 @@ function renderDetail(){
     const chk=document.getElementById(chkId);
     const timeEl=document.getElementById(timeId);
     chk.checked=!!records[key][keyId];
-    timeEl.textContent=records[key][keyId]?`記録時刻：${fmtTime(records[key][keyId])}`:'';
+    timeEl.textContent=records[key][keyId]?fmtTime(records[key][keyId]):'';
     chk.onchange=()=>{
       if(chk.checked){records[key][keyId]=new Date().toISOString();}
       else{delete records[key][keyId];}
