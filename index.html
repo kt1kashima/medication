@@ -97,46 +97,41 @@
           id="detailHeader"
           class="text-center mb-4 text-lg font-semibold text-gray-800"
         ></div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div
-            class="bg-gray-50 rounded-lg p-3 flex justify-between items-center"
-          >
-            <label
-              for="chk_morning"
-              class="text-sm font-medium flex items-center gap-2 whitespace-nowrap"
-              >朝 <span id="time_morning" class="text-xs text-blue-600"></span
-            ></label>
-            <input id="chk_morning" type="checkbox" class="w-5 h-5" />
+
+        <div class="grid grid-cols-4 gap-1 sm:gap-2 text-center">
+          <div class="flex flex-col items-center bg-gray-50 rounded-md p-2">
+            <label for="chk_morning" class="text-sm font-medium">
+              朝
+              <span
+                id="time_morning"
+                class="text-xs text-blue-600 block"
+              ></span>
+            </label>
+            <input id="chk_morning" type="checkbox" class="w-5 h-5 mt-1" />
           </div>
-          <div
-            class="bg-gray-50 rounded-lg p-3 flex justify-between items-center"
-          >
-            <label
-              for="chk_noon"
-              class="text-sm font-medium flex items-center gap-2 whitespace-nowrap"
-              >昼 <span id="time_noon" class="text-xs text-blue-600"></span
-            ></label>
-            <input id="chk_noon" type="checkbox" class="w-5 h-5" />
+          <div class="flex flex-col items-center bg-gray-50 rounded-md p-2">
+            <label for="chk_noon" class="text-sm font-medium">
+              昼
+              <span id="time_noon" class="text-xs text-blue-600 block"></span>
+            </label>
+            <input id="chk_noon" type="checkbox" class="w-5 h-5 mt-1" />
           </div>
-          <div
-            class="bg-gray-50 rounded-lg p-3 flex justify-between items-center"
-          >
-            <label
-              for="chk_evening"
-              class="text-sm font-medium flex items-center gap-2 whitespace-nowrap"
-              >夕 <span id="time_evening" class="text-xs text-blue-600"></span
-            ></label>
-            <input id="chk_evening" type="checkbox" class="w-5 h-5" />
+          <div class="flex flex-col items-center bg-gray-50 rounded-md p-2">
+            <label for="chk_evening" class="text-sm font-medium">
+              夕
+              <span
+                id="time_evening"
+                class="text-xs text-blue-600 block"
+              ></span>
+            </label>
+            <input id="chk_evening" type="checkbox" class="w-5 h-5 mt-1" />
           </div>
-          <div
-            class="bg-gray-50 rounded-lg p-3 flex justify-between items-center"
-          >
-            <label
-              for="chk_night"
-              class="text-sm font-medium flex items-center gap-2 whitespace-nowrap"
-              >晩 <span id="time_night" class="text-xs text-blue-600"></span
-            ></label>
-            <input id="chk_night" type="checkbox" class="w-5 h-5" />
+          <div class="flex flex-col items-center bg-gray-50 rounded-md p-2">
+            <label for="chk_night" class="text-sm font-medium">
+              晩
+              <span id="time_night" class="text-xs text-blue-600 block"></span>
+            </label>
+            <input id="chk_night" type="checkbox" class="w-5 h-5 mt-1" />
           </div>
         </div>
         <div
@@ -186,7 +181,7 @@
           "🌈 この努力、まぶしいくらい！\n素晴らしい！ ☀️",
         ],
         autumn: [
-          "🍁 実りの秋にぴったり！\n恵ちゃん凄い！ 🌾",
+          "🍁 秋の空のように澄んだ心で、\n今日も完璧！恵ちゃん最高！ ✨",
           "🌰 穏やかに継続する姿が素敵！\n今日も完璧！ ✨",
           "🍂 秋風のように心地よい努力！\n素晴らしい！ 💖",
           "🌈 恵ちゃんの健康習慣、\n実りの季節だね！ 🌟",
@@ -255,56 +250,66 @@
       function renderTodaySchedule(date = selectedDate) {
         const tbody = document.getElementById("todaySchedule");
         const title = document.getElementById("scheduleTitle");
+        const week = WEEK_JP[date.getDay()];
         title.textContent = `${date.getFullYear()}年${
           date.getMonth() + 1
-        }月${date.getDate()}日の服薬スケジュール`;
+        }月${date.getDate()}日（${week}）の服薬スケジュール`;
         tbody.innerHTML = "";
         const MEDS = [
           {
             name: "注射",
             times: ["朝", "昼", "夕", "晩"],
+            dose: ["1回", "1回", "1回", "1回"],
             rule: (d) => true,
             dayText: "毎日",
           },
           {
             name: "メトトレキサート",
             times: ["朝", "夕"],
+            dose: ["3錠", "2錠"],
             rule: (d) => d.getDay() === 5,
             dayText: "金曜のみ",
           },
           {
             name: "フォリアミン",
             times: ["朝", "夕"],
+            dose: ["1錠", "1錠"],
             rule: (d) => d.getDay() === 0,
             dayText: "日曜のみ",
           },
           {
             name: "プレドニゾロン",
             times: ["朝", "夕"],
+            dose: ["1錠", "1錠"],
             rule: (d) => true,
             dayText: "毎日",
           },
           {
             name: "ランソプラゾール",
             times: ["朝"],
+            dose: ["1錠"],
             rule: (d) => true,
             dayText: "毎日",
           },
           {
             name: "リセドロン酸",
             times: ["朝"],
+            dose: ["1錠"],
             rule: (d) => d.getDate() === 1,
             dayText: "毎月1日",
           },
         ];
+
         MEDS.forEach((m) => {
           if (m.rule(date)) {
             const tr = document.createElement("tr");
-            tr.innerHTML = `<td class='p-2 border-b'>${
-              m.name
-            }</td><td class='p-2 border-b'>${
-              m.dayText
-            }</td><td class='p-2 border-b'>${m.times.join("・")}</td>`;
+            tr.innerHTML = `
+  <td class='p-2 border-b'>${m.name}</td>
+  <td class='p-2 border-b'>${m.dayText}</td>
+  <td class='p-2 border-b'>
+    ${m.times.map((t, i) => `${t} ${m.dose[i] || ""}`).join("・")}
+  </td>
+`;
             tbody.appendChild(tr);
           }
         });
@@ -362,11 +367,12 @@
       function renderDetail() {
         const key = ymdKey(selectedDate);
         if (!records[key]) records[key] = {};
+        const week = WEEK_JP[selectedDate.getDay()];
         document.getElementById(
           "detailHeader"
-        ).textContent = `${selectedDate.getFullYear()}年${
+        ).textContent = `🕒 今日の服薬記録（${
           selectedDate.getMonth() + 1
-        }月${selectedDate.getDate()}日（${WEEK_JP[selectedDate.getDay()]}）`;
+        }月${selectedDate.getDate()}日・${week}）`;
 
         const map = [
           ["morning", "chk_morning", "time_morning"],
