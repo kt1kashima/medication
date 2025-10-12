@@ -310,7 +310,7 @@
               timeDisplay = m.times.join("・");
             } else {
               timeDisplay = m.times
-                .map((t, i) => `${t}：${m.dose[i] || ""}`)
+                .map((t, i) => `${t} ${m.dose[i] || ""}`)
                 .join("・");
             }
             tr.innerHTML = `
