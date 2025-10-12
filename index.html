@@ -415,6 +415,11 @@
               msgArea.textContent = randomMsg;
               msgArea.classList.remove("hidden");
               msgArea.classList.add("gradient-bg");
+
+              // ✅ メッセージが表示されたら自動スクロール
+              setTimeout(() => {
+                msgArea.scrollIntoView({ behavior: "smooth", block: "center" });
+              }, 200);
             } else {
               msgArea.textContent = "";
               msgArea.classList.add("hidden");
