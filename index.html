@@ -153,10 +153,6 @@
           全データ消去
         </button>
       </div>
-
-      <footer class="mt-6 text-center text-xs text-gray-400">
-        データはこのブラウザのローカルストレージに保存されます。
-      </footer>
     </div>
 
     <script>
@@ -215,10 +211,8 @@
         ],
         birthday: [
           "🎂 恵ちゃん、お誕生日おめでとう！\n健康と笑顔が続きますように 💖",
-          "🎉 特別な日だね！\n恵ちゃん、素敵な一年を！ 🌈",
           "🎂 Happy Birthday!\n恵ちゃん、今日も健康第一！ 💊",
           "🌸 お誕生日おめでとう！\nこれからも元気に過ごそうね！ 💖",
-          "🎂 恵ちゃん、今日が最高の一日になりますように！ 🎀",
         ],
       };
 
@@ -390,17 +384,14 @@
             : "";
 
           chk.onchange = () => {
-            if (chk.checked) {
-              records[key][keyId] = new Date().toISOString();
-            } else {
-              delete records[key][keyId];
-            }
+            if (chk.checked) records[key][keyId] = new Date().toISOString();
+            else delete records[key][keyId];
             saveRecords();
             renderCalendar();
             renderDetail();
             renderTodaySchedule(selectedDate);
 
-            // ✅ 全チェック完了で季節・誕生日メッセージ表示
+            // ✅ チェック変化時のメッセージ制御
             const allChecked = ["morning", "noon", "evening", "night"].every(
               (k) => records[key][k]
             );
@@ -417,6 +408,17 @@
             }
           };
         });
+
+        // ✅ 日付を切り替えた際のメッセージ非表示制御
+        const allChecked = ["morning", "noon", "evening", "night"].every(
+          (k) => records[key][k]
+        );
+        const msgArea = document.getElementById("messageArea");
+        if (!allChecked) {
+          msgArea.textContent = "";
+          msgArea.classList.add("hidden");
+          msgArea.classList.remove("gradient-bg");
+        }
       }
 
       // ====== イベント設定 ======
