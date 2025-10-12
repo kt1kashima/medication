@@ -251,7 +251,7 @@
         const tbody = document.getElementById("todaySchedule");
         const title = document.getElementById("scheduleTitle");
         const week = WEEK_JP[date.getDay()];
-        title.textContent = `${date.getFullYear()}年${
+        title.textContent = `${
           date.getMonth() + 1
         }月${date.getDate()}日（${week}）の服薬スケジュール`;
         tbody.innerHTML = "";
@@ -259,7 +259,7 @@
           {
             name: "注射",
             times: ["朝", "昼", "夕", "晩"],
-            dose: ["1回", "1回", "1回", "1回"],
+            dose: [],
             rule: (d) => true,
             dayText: "毎日",
           },
@@ -300,16 +300,24 @@
           },
         ];
 
+        tbody.innerHTML = "";
         MEDS.forEach((m) => {
           if (m.rule(date)) {
             const tr = document.createElement("tr");
+            let timeDisplay = "";
+            if (m.name === "注射") {
+              // 注射は錠数表示なし
+              timeDisplay = m.times.join("・");
+            } else {
+              timeDisplay = m.times
+                .map((t, i) => `${t}：${m.dose[i] || ""}`)
+                .join("・");
+            }
             tr.innerHTML = `
-  <td class='p-2 border-b'>${m.name}</td>
-  <td class='p-2 border-b'>${m.dayText}</td>
-  <td class='p-2 border-b'>
-    ${m.times.map((t, i) => `${t} ${m.dose[i] || ""}`).join("・")}
-  </td>
-`;
+      <td class='p-2 border-b'>${m.name}</td>
+      <td class='p-2 border-b'>${m.dayText}</td>
+      <td class='p-2 border-b'>${timeDisplay}</td>
+    `;
             tbody.appendChild(tr);
           }
         });
